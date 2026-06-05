@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=\, initial-scale=1.0">
+    <title>Student Task Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-6">
+    <!--The header-->
+    <div bg-white p-5 border-gray-200 mx-auto max-w-md rounded-lg border>
+    <h1 class="text-xl font-bold text-gray-800">Student Task Manager</h1>
+   
+
+    <!--Body Section-->
+
+    <div class="flex gap-2 mb-4">       
+    <!--Add Task Section-->
+    
+    <form>
+      <input id="taskInput" type="text" placeholder="What are you planning to do?"
+      class="flex-1 border border-gray-300 rounded px-3 py-2 text-sm ">
+
+
+    </form>
+
+    <Button onclick="addTask()"
+    class="bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-semibold px-4 py-2 rounded-xl">
+        Add task
+
+    </Button>
+
+     </div>
+
+    <!--Task Statistics -->
+    <div class="grid grid-cols-3 gap-2 mb-4">
+        <div class="border border-gray-200 rounded-lg p-2 text-center">
+            <p id="statTotal" class="text-xl font-bold text-indigo-500">0</p>
+            <p class="text-xs text-gray-800">Total</p>
+        </div>
+        <div class="border border-gray-200 rounded-lg p-2 text-center">
+            <p id="statDone" class="text-xl font-bold text-green-600">0</p>
+            <p class="text-xs text-gray-800">Done</p>
+        </div>
+        <div class="border border-gray-200 rounded-lg p-2 text-center">
+            <p id="statPending" class="text-xl font-bold text-yellow-500">0</p>
+            <p class="text-xs text-gray-800">Pending</p>
+        </div>
+    </div>
+
+    <!--Task List-->
+    <div id="taskList"></div>
+    <p id="emptyMsg" class="text-center text-gray-800 text-sm py-6">No tasks added yet.</p>
+
+
+
+
+    </div>
+<script>
+    let tasks = [];
+
+//Addtask Function Task
+    function addTask(){
+        let input = document.getElementById('taskInput');
+        let name = input.value.trim();
+
+        if(!name){
+            input.classList.add('border-red-400');
+            input.placeholder = 'Task cannot be empty!';
+            setTimeout(function(){
+                input.classList.remove('border-red-400');
+                input.placeholder = 'What are you planning to do?';
+            }, 1500);
+            return;
+        }
+
+        tasks.push({ id: Date.now(), name: name, done: false });
+        input.value = '';
+        render();
+    }
+//Add toggleDone function
+    function toggleDone(id){
+        let task = tasks.find(function(t) { return t.id === id; });
+        if (task) task.done = !task.done;
+        render();
+    }
+//Add deleteTask function
+    function deleteTask(e, id){
+        e.stopPropagation();
+        tasks = tasks.filter(function(t) { return t.id !== id; });
+        render();
+    }
+//Add render function
+    function render(){
+        let list = document.getElementById('taskList');
+        let empty = document.getElementById('emptyMsg'); 
+        list.innerHTML = '';
+
+        if(tasks.length === 0){ 
+            empty.style.display = 'block';
+        } else {
+            empty.style.display = 'none';
+        }
+
+        tasks.forEach(function(task){ 
+            let div = document.createElement('div');
+            div.className = 'flex items-center gap-2 border border-gray-200 rounded px-3 py-2 mb-2 cursor-pointer '
+              + (task.done ? 'bg-gray-50' : 'bg-white'); 
+            div.onclick = function() { toggleDone(task.id); };
+
+            let cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = task.done;
+            cb.className = 'w-4 h-4 accent-indigo-500 cursor-pointer';
+            cb.onclick = function(e) { e.stopPropagation(); toggleDone(task.id); };
+
+            let label = document.createElement('span');
+            label.textContent = task.name;
+            label.className = 'flex-1 text-sm '
+              + (task.done ? 'line-through text-gray-400' : 'text-gray-700'); 
+
+            let badge = document.createElement('span');
+            badge.textContent = task.done ? 'Done' : 'Pending';
+            badge.className = 'text-xs px-2 py-0.5 rounded-full font-medium '
+              + (task.done ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'); 
+
+            let del = document.createElement('button');
+            del.textContent = 'X';
+            del.className = 'text-red-400 hover:text-red-600 text-xs font-bold px-1';
+            del.onclick = function(e) { deleteTask(e, task.id); };
+
+            div.append(cb, label, badge, del);
+            list.appendChild(div);
+        }); 
+
+        let done = tasks.filter(function(t) { return t.done; }).length;
+        document.getElementById('statTotal').textContent = tasks.length;
+        document.getElementById('statDone').textContent = done;
+        document.getElementById('statPending').textContent = tasks.length - done;
+    }
+
+    document.getElementById('taskInput').addEventListener('keydown', function(e){
+        if(e.key === 'Enter') addTask();
+    });
+
+    render();
+</script>
+    
+</body>
+</html>
